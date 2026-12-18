@@ -76,7 +76,9 @@ static inline id tex_get(uint64_t k) { return (__bridge id)own_resolve_ref(k); }
 
 // Changes (each takes g_smu)
 void serial_put(uint64_t k, id o);   // a live serial's object; the one it replaces is dropped
-void serial_del(uint64_t k);         // a live serial's entry goes (a finalize, a program's release); a ghost entry of the serial stays, as a replayed record may still resolve it
+void serial_del(uint64_t k);
+void prog_serial_put(uint64_t k, id o);
+void prog_serial_del(uint64_t k);         // a live serial's entry goes (a finalize, a program's release); a ghost entry of the serial stays, as a replayed record may still resolve it
 id own_ext_take(uint64_t k);         // an external texture's live entry (2^62 and up) goes and its object comes back to the caller, unretired (nil: none)
 void tex_put(uint64_t k, id o);      // a texture serial's object: live table for a live texture object or an external texture, else the ghost table (its use stamped)
 void own_ghost_trim(void);           // a submission's commit: idle ghost entries past NGHOST go, GHOST_TRIM at most
@@ -146,6 +148,7 @@ enum { SER_NOTES = 1024,   // notes kept between two takes. kid-with-sword-remak
                            // combinations between two takes), and each overflow started a new epoch: every texture ID's view took the slow path once (L10.5-prof: 85-90 % of the slow lookups)
        SER_LOG = 4096 };   // notes kept by generation: a cache further behind rebuilds whole
 extern _Atomic uint64_t g_ser_gen;
+extern _Atomic uint64_t g_prog_ser_gen;
 void own_note(uint64_t serial);                                  // what serial stands for changed (the replay layer: a packaged texture's upload replaced); +1
 void own_epoch(void);                                            // a change no one serial names (an upload lost); +1
 uint64_t own_epochs(void);                                       // own_epoch calls so far (L10.5: [cpuprof])

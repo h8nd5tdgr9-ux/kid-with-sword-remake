@@ -189,7 +189,7 @@ int mtl_rt_program_set(prog_t *program, int count, const NVNshaderData *modules,
     rt->asSlot = asSlots.anyObject.intValue;
     NvProg *object = [NvProg new]; object->raytracing = rt;
     uint64_t serial = nvn_new_serial(); rt->tag = serial;
-    serial_put(serial, object); program->serial = serial; program->nstage = 0;
+    prog_serial_put(serial, object); program->serial = serial; program->nstage = 0;
     return 1;
     }
 }
