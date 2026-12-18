@@ -587,7 +587,7 @@ void mtl_prog_release(prog_t *p) {
     prog_pin *pin = nvn_hm_get(&g_prog_pins, &p->serial);
     if (pin) pin->retired = 1;
     os_unfair_lock_unlock(&g_prog_pin_lk);
-    if (!pin) serial_del(p->serial);
+    if (!pin) prog_serial_del(p->serial);
 }
 void mtl_prog_unpin(prog_t *p) {
     os_unfair_lock_lock(&g_prog_pin_lk);
@@ -595,7 +595,7 @@ void mtl_prog_unpin(prog_t *p) {
     if (!pin || --pin->refs) { os_unfair_lock_unlock(&g_prog_pin_lk); return; }
     nvn_hm_del(&g_prog_pins, &p->serial);
     os_unfair_lock_unlock(&g_prog_pin_lk);
-    if (pin->retired) serial_del(p->serial);
+    if (pin->retired) prog_serial_del(p->serial);
     free(pin);
 }
 void own_prog_pin(uint64_t serial) {
